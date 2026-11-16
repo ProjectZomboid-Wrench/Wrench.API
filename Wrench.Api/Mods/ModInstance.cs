@@ -8,12 +8,16 @@ public abstract class ModInstance
 {
     private IModHost? _host;
     private ModLog? _log;
+    private LuaApi? _lua;
 
     /// <summary>The mod's id: the name of its folder under <c>mods/</c>.</summary>
     public string Id { get; private set; } = "";
 
     /// <summary>Log output prefixed with this mod's id.</summary>
     protected ModLog Log => _log ?? throw NotLoaded();
+
+    /// <summary>PZ's Lua state: globals, tables, functions and calls.</summary>
+    protected LuaApi Lua => _lua ?? throw NotLoaded();
 
     /// <summary>Called once after the mod is loaded. Register event handlers here.</summary>
     public abstract void OnLoad();
@@ -40,6 +44,7 @@ public abstract class ModInstance
         _host = host;
         Id = id;
         _log = new ModLog(host, this);
+        _lua = new LuaApi(this);
     }
 
     private static InvalidOperationException NotLoaded() =>
