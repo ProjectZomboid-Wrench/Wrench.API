@@ -1,4 +1,4 @@
-// Regenerates Wrench.Api/LuaEvents.cs: dotnet run tools/GenerateLuaEvents.cs -- <projectzomboid.jar> <game version>
+// Regenerates Wrench.Api/Events/LuaEvents.cs: dotnet run tools/GenerateLuaEvents.cs -- <projectzomboid.jar> <game version>
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -10,7 +10,7 @@ if (args.Length < 2)
 }
 
 var (jar, version) = (args[0], args[1]);
-var outputPath = args.Length > 2 ? args[2] : Path.Combine("Wrench.Api", "LuaEvents.cs");
+var outputPath = args.Length > 2 ? args[2] : Path.Combine("Wrench.Api", "Events", "LuaEvents.cs");
 
 var javap = Process.Start(new ProcessStartInfo("javap", ["-cp", jar, "-p", "-c", "zombie.Lua.LuaEventManager"])
 {
