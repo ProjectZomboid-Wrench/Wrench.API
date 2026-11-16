@@ -11,6 +11,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Wrench.Host" />
+        <InternalsVisibleTo Include="Wrench.Game" />
     </ItemGroup>
 
 </Project>
