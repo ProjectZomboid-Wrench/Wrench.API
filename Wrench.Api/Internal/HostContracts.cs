@@ -37,11 +37,19 @@ internal interface ILuaHost
     GameObject NewTable();
 
     GameObject CreateFunction(ModInstance mod, Delegate function);
+
+    GameObject Keep(GameObject target);
+
+    bool SameObject(GameObject a, GameObject b);
+
+    int IdentityHash(GameObject target);
 }
 
 internal static class LuaHost
 {
     public static ILuaHost? Instance { get; set; }
+
+    public static ILuaHost Required => Instance ?? throw new InvalidOperationException("Wrench.Host isn't running");
 }
 
 internal interface IGameObjectScope
@@ -53,4 +61,6 @@ internal interface IGameObjectScope
     string GetTypeName(nint handle);
 
     string Describe(nint handle);
+
+    void Release(nint handle);
 }

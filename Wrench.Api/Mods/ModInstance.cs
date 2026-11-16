@@ -39,6 +39,12 @@ public abstract class ModInstance
         return (_host ?? throw NotLoaded()).RegisterLuaEvent(this, eventName, handler);
     }
 
+    /// <summary>
+    /// Runs <paramref name="patch"/> whenever PZ (re)loads its Lua scripts, which discards earlier changes to Lua
+    /// globals. Use it to replace or wrap Lua functions; call it from <see cref="OnLoad"/>.
+    /// </summary>
+    protected IDisposable PatchLua(Action patch) => RegisterLuaEvent(LuaEvents.OnGameBoot, patch);
+
     internal void Initialize(IModHost host, string id)
     {
         _host = host;
