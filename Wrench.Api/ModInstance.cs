@@ -1,0 +1,47 @@
+namespace Wrench;
+
+/// <summary>
+/// Base class for .NET mods. Wrench creates one instance of each non-abstract subclass found in a mod assembly
+/// and calls <see cref="OnLoad"/> once.
+/// </summary>
+public abstract class ModInstance
+{
+    private IModHost? _host;
+    private ModLog? _log;
+
+    /// <summary>The mod's id: the name of its folder under <c>mods/</c>.</summary>
+    public string Id { get; private set; } = "";
+
+    /// <summary>Log output prefixed with this mod's id.</summary>
+    protected ModLog Log => _log ?? throw NotLoaded();
+
+    /// <summary>Called once after the mod is loaded. Register event handlers here.</summary>
+    public abstract void OnLoad();
+
+    /// <summary>Runs <paramref name="handler"/> whenever the Lua event <paramref name="eventName"/> fires.</summary>
+    /// <returns>Dispose to stop receiving the event.</returns>
+    protected IDisposable RegisterLuaEvent(string eventName, Action handler)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        return RegisterLuaEvent(eventName, _ => handler());
+    }
+
+    /// <summary>Runs <paramref name="handler"/> with the event's arguments whenever <paramref name="eventName"/> fires.</summary>
+    /// <returns>Dispose to stop receiving the event.</returns>
+    protected IDisposable RegisterLuaEvent(string eventName, Action<LuaEventArgs> handler)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(eventName);
+        ArgumentNullException.ThrowIfNull(handler);
+        return (_host ?? throw NotLoaded()).RegisterLuaEvent(this, eventName, handler);
+    }
+
+    internal void Initialize(IModHost host, string id)
+    {
+        _host = host;
+        Id = id;
+        _log = new ModLog(host, this);
+    }
+
+    private static InvalidOperationException NotLoaded() =>
+        new("The mod hasn't been loaded by Wrench yet; use OnLoad rather than the constructor.");
+}
