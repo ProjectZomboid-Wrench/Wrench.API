@@ -10,8 +10,14 @@ public abstract class ModInstance
     private ModLog? _log;
     private LuaApi? _lua;
 
-    /// <summary>The mod's id: the name of its folder under <c>mods/</c>.</summary>
+    /// <summary>The mod's id: its <c>mod.info</c> id, or for Wrench-local mods the name of its folder.</summary>
     public string Id { get; private set; } = "";
+
+    /// <summary>
+    /// False while PZ has the mod disabled. Assemblies can't be unloaded, so a disabled mod stays loaded but its event
+    /// handlers and Lua patches don't run until it's enabled again.
+    /// </summary>
+    public bool IsActive { get; internal set; } = true;
 
     /// <summary>Log output prefixed with this mod's id.</summary>
     protected ModLog Log => _log ?? throw NotLoaded();

@@ -1,0 +1,46 @@
+<!--
+  Packages a .NET mod as a regular Project Zomboid mod after build:
+
+    $(OutDir)pzmod/<PZModId>/          ready for ~/Zomboid/mods/ or a Workshop upload
+      <PZModVersionFolder>/mod.info    from $(PZModSource), must contain dotnet=dotnet/<assembly>.dll
+      <PZModVersionFolder>/dotnet/     the mod assembly and its dependencies (never Wrench.Api)
+      common/...                       from $(PZModSource)
+
+  Set PZModId in the project; PZModSource defaults to the project's mod/ folder.
+-->
+<Project>
+
+    <PropertyGroup>
+        <PZModSource Condition="'$(PZModSource)' == ''">$(MSBuildProjectDirectory)/mod/</PZModSource>
+        <PZModVersionFolder Condition="'$(PZModVersionFolder)' == ''">42</PZModVersionFolder>
+    </PropertyGroup>
+
+    <Target Name="StagePZMod" AfterTargets="Build" Condition="'$(PZModId)' != ''">
+        <PropertyGroup>
+            <_PZModDir>$(OutDir)pzmod/$(PZModId)/</_PZModDir>
+            <_PZModInfo>$(PZModSource)$(PZModVersionFolder)/mod.info</_PZModInfo>
+            <_PZModEntry>dotnet=dotnet/$(TargetFileName)</_PZModEntry>
+        </PropertyGroup>
+
+        <Error Condition="!Exists('$(_PZModInfo)')" Text="$(_PZModInfo) is missing." />
+        <Error Condition="!$([System.IO.File]::ReadAllText('$(_PZModInfo)').Contains('id=$(PZModId)'))"
+               Text="$(_PZModInfo) must contain 'id=$(PZModId)'." />
+        <Error Condition="!$([System.IO.File]::ReadAllText('$(_PZModInfo)').Contains('$(_PZModEntry)'))"
+               Text="$(_PZModInfo) must contain '$(_PZModEntry)' so Wrench loads the assembly." />
+
+        <Warning Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(_PZModInfo)')), '(?m)^require=.*\bWrench\b'))"
+                 Text="$(_PZModInfo) should declare 'require=%5CWrench' so PZ pulls in the Wrench metamod, which tells players without the loader how to install it." />
+
+        <ItemGroup>
+            <_PZModSourceFile Include="$(PZModSource)**/*" />
+            <_PZModAssemblyFile Include="$(OutDir)*.dll;$(OutDir)*.pdb;$(OutDir)*.deps.json"
+                                Exclude="$(OutDir)Wrench.Api.*" />
+        </ItemGroup>
+
+        <RemoveDir Directories="$(_PZModDir)" />
+        <Copy SourceFiles="@(_PZModSourceFile)" DestinationFolder="$(_PZModDir)%(RecursiveDir)" />
+        <Copy SourceFiles="@(_PZModAssemblyFile)" DestinationFolder="$(_PZModDir)$(PZModVersionFolder)/dotnet/" />
+        <Message Importance="high" Text="$(PZModId) -> $([System.IO.Path]::GetFullPath('$(_PZModDir)'))" />
+    </Target>
+
+</Project>
