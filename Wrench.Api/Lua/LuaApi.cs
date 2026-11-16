@@ -72,6 +72,36 @@ public sealed class LuaApi
         Replace(table, field, replacement);
     }
 
+    /// <summary>
+    /// Sets a function at a dotted path such as <c>"MyMod.OnCreate.MakePlate"</c>, creating any missing tables on the
+    /// way. Script callbacks (a craftRecipe's <c>OnCreate = MyMod.OnCreate.MakePlate</c>, <c>OnTest</c> and the like)
+    /// look functions up by this path, so this is how a mod implements them in .NET. Call it from
+    /// <see cref="ModInstance.PatchLua"/>: a Lua reload discards it.
+    /// </summary>
+    public void Define(string path, Delegate function)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        var segments = path.Split('.');
+        if (segments.Length < 2)
+            throw new ArgumentException($"'{path}' must name a table field, e.g. \"MyMod.function\"", nameof(path));
+
+        if (Host.GetGlobal(segments[0]) is not GameObject current)
+        {
+            current = NewTable();
+            Host.SetGlobal(_mod, segments[0], current);
+        }
+        foreach (var segment in segments[1..^1])
+        {
+            if (Host.Index(current, segment) is not GameObject next)
+            {
+                next = NewTable();
+                Host.SetIndex(_mod, current, segment, next);
+            }
+            current = next;
+        }
+        Host.SetIndex(_mod, current, segments[^1], Function(function));
+    }
+
     /// <summary>Wraps the function at a dotted path such as <c>"ISWorldObjectContextMenu.createMenu"</c>.</summary>
     public void Wrap(string path, Func<LuaCall, object?> wrapper)
     {
