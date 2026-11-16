@@ -12,9 +12,11 @@ public sealed class ModLog
         _mod = mod;
     }
 
-    public void Info(string message) => _host.Log(_mod, ModLogLevel.Info, message, null);
+    public void Debug(string message) => _host.Log(_mod, LogLevel.Debug, message, null);
 
-    public void Warn(string message, Exception? exception = null) => _host.Log(_mod, ModLogLevel.Warn, message, exception);
+    public void Info(string message) => _host.Log(_mod, LogLevel.Info, message, null);
 
-    public void Error(string message, Exception? exception = null) => _host.Log(_mod, ModLogLevel.Error, message, exception);
+    public void Warn(string message, Exception? exception = null) => _host.Log(_mod, LogLevel.Warn, message, exception);
+
+    public void Error(string message, Exception? exception = null) => _host.Log(_mod, LogLevel.Error, message, exception);
 }

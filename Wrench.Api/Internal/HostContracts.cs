@@ -2,8 +2,10 @@ namespace Wrench;
 
 // Implemented by Wrench.Host; kept internal so mods only see ModInstance and friends.
 
-internal enum ModLogLevel
+internal enum LogLevel
 {
+    Trace,
+    Debug,
     Info,
     Warn,
     Error,
@@ -13,7 +15,7 @@ internal interface IModHost
 {
     IDisposable RegisterLuaEvent(ModInstance mod, string eventName, Action<LuaEventArgs> handler);
 
-    void Log(ModInstance mod, ModLogLevel level, string message, Exception? exception);
+    void Log(ModInstance mod, LogLevel level, string message, Exception? exception);
 }
 
 internal interface IGameObjectScope
