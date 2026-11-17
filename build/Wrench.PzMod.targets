@@ -3,7 +3,7 @@
 
     $(OutDir)pzmod/<PZModId>/          ready for ~/Zomboid/mods/ or a Workshop upload
       <PZModVersionFolder>/mod.info    from $(PZModSource), must contain dotnet=dotnet/<assembly>.dll
-      <PZModVersionFolder>/dotnet/     the mod assembly and its dependencies (never Wrench.Api or Wrench.Game)
+      <PZModVersionFolder>/dotnet/     the mod assembly and its dependencies (never Wrench.Api or Wrench.Game.*)
       common/...                       from $(PZModSource)
 
   Set PZModId in the project; PZModSource defaults to the project's mod/ folder.
