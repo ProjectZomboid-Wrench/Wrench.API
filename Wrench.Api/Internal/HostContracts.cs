@@ -55,6 +55,12 @@ internal static class LuaHost
     public static ILuaHost Required => Instance ?? throw new InvalidOperationException("Wrench.Host isn't running");
 }
 
+/// <summary>A typed view of a game object (wrappers, Lua sequences); passed to Lua as the object itself.</summary>
+internal interface IGameObjectView
+{
+    GameObject View { get; }
+}
+
 internal interface IGameObjectScope
 {
     bool IsActive { get; }
