@@ -20,6 +20,9 @@ internal interface IModHost
 
 internal interface ILuaHost
 {
+    /// <summary>The mod whose code is running in the current Lua call or event handler, if any.</summary>
+    ModInstance? CurrentMod { get; }
+
     object? GetGlobal(string name);
 
     void SetGlobal(ModInstance mod, string name, object? value);

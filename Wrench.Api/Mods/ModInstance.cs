@@ -51,6 +51,8 @@ public abstract class ModInstance
     /// </summary>
     protected IDisposable PatchLua(Action patch) => RegisterLuaEvent(LuaEvents.OnGameBoot, patch);
 
+    internal IModHost Host => _host ?? throw NotLoaded();
+
     internal void Initialize(IModHost host, string id)
     {
         _host = host;
