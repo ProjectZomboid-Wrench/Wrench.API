@@ -61,11 +61,17 @@ internal interface IGameObjectView
     GameObject View { get; }
 }
 
+/// <summary>Marks the scope of <see cref="GameObject.Keep"/> copies, which expire by being disposed.</summary>
+internal interface IKeptScope : IGameObjectScope;
+
 internal interface IGameObjectScope
 {
     bool IsActive { get; }
 
     int ThreadId { get; }
+
+    /// <summary>Where the scope's objects came from, for error messages: "the OnGameStart handler".</summary>
+    string Origin { get; }
 
     string GetTypeName(nint handle);
 

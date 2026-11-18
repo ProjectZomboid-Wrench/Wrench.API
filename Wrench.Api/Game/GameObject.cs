@@ -146,11 +146,18 @@ public sealed class GameObject : DynamicObject, IDisposable
     private void EnsureUsable()
     {
         if (!_scope.IsActive)
-            throw new ObjectDisposedException(nameof(GameObject),
-                "Game objects are only valid during the event handler that received them; use Keep() to hold on to one.");
+            throw Expired(nameof(GameObject));
         if (Environment.CurrentManagedThreadId != _scope.ThreadId)
             throw new InvalidOperationException("Game objects can only be used on the thread that received them.");
     }
+
+    /// <summary>The error for using this object, or a typed view of it named <paramref name="what"/>, after it expired.</summary>
+    internal ObjectDisposedException Expired(string what) =>
+        new(what, _scope is IKeptScope
+            ? $"This {what} is a kept copy that was disposed."
+            : $"This {what} came from {_scope.Origin}, which has returned. Game objects and their typed wrappers only live " +
+              "for the call that produced them, so one kept in a field or static fails later. Fetch it again where it's " +
+              "needed, or hold a Keep() copy and Dispose() it when done.");
 
     private static ILuaHost Host => LuaHost.Required;
 
