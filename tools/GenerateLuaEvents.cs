@@ -1,5 +1,5 @@
-// Regenerates Wrench.Api/Events/LuaEvents.cs: dotnet run tools/GenerateLuaEvents.cs -- <projectzomboid.jar> <game version>
-using System.Diagnostics;
+// Regenerates Wrench.Api/Events/Generated/LuaEvents.g.cs: dotnet run tools/GenerateLuaEvents.cs -- <projectzomboid.jar> <game version>
+#:include Shared/Tool.cs
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -10,16 +10,9 @@ if (args.Length < 2)
 }
 
 var (jar, version) = (args[0], args[1]);
-var outputPath = args.Length > 2 ? args[2] : Path.Combine("Wrench.Api", "Events", "LuaEvents.cs");
+var outputPath = args.Length > 2 ? args[2] : Path.Combine("Wrench.Api", "Events", "Generated", "LuaEvents.g.cs");
 
-var javap = Process.Start(new ProcessStartInfo("javap", ["-cp", jar, "-p", "-c", "zombie.Lua.LuaEventManager"])
-{
-    RedirectStandardOutput = true,
-})!;
-var disassembly = javap.StandardOutput.ReadToEnd();
-javap.WaitForExit();
-if (javap.ExitCode != 0)
-    throw new InvalidOperationException($"javap exited with {javap.ExitCode}");
+var disassembly = Tool.Disassemble(jar, "zombie.Lua.LuaEventManager");
 
 // Events are registered in AddEvents() as: ldc "<name>"; invokestatic AddEvent(String).
 var start = disassembly.IndexOf("private static void AddEvents();", StringComparison.Ordinal);
