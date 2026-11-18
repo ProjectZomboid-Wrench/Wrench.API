@@ -1,0 +1,16 @@
+# Overrides for tools/GenerateSandboxValues.cs, keyed by option name as SandboxOptions registers it (ZombieLore.Speed).
+# Anything not given keeps the generated default (names and summaries from the EN Sandbox.json labels):
+#   summary: replaces the option's summary ("; the default is ..." is still appended)
+#   suffix: appended to every generated value name, for bare-number labels
+#   values: { <1-based value>: { name: ..., summary: ... } }
+options:
+  TimeSinceApo:
+    suffix: Months
+  WaterShut:
+    summary: >-
+      Water Shutoff, as the sandbox menu offers it. Only the menus roll it into SandboxVars.WaterShutModifier
+      (days until the water goes off; -1 is from the start), so code such as a challenge sets that instead
+  ElecShut:
+    summary: >-
+      Electricity Shutoff, as the sandbox menu offers it. Only the menus roll it into SandboxVars.ElecShutModifier
+      (days until the power goes off; -1 is from the start), so code such as a challenge sets that instead
