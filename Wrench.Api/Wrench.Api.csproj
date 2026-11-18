@@ -10,6 +10,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <!-- NuGet imports buildTransitive/<id>.targets into every project that references the package, directly or not. -->
+        <None Include="..\build\Wrench.PzMod.targets" Pack="true" PackagePath="buildTransitive/Wrench.Api.targets" />
+    </ItemGroup>
+
+    <ItemGroup>
         <InternalsVisibleTo Include="Wrench.Host" />
         <InternalsVisibleTo Include="Wrench.Game.Java" />
         <InternalsVisibleTo Include="Wrench.Game.Lua" />
