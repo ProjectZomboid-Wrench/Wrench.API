@@ -37,6 +37,21 @@ internal interface ILuaHost
 
     object?[] CallMethod(ModInstance? mod, GameObject target, string method, object?[] args);
 
+    /// <summary>
+    /// <c>table.function(args...)</c> on a global table, looked up and called in one host call. When
+    /// <paramref name="optional"/>, a nil function returns no results instead of throwing.
+    /// </summary>
+    object?[] CallStatic(ModInstance? mod, string table, string function, object?[] args, bool optional = false);
+
+    /// <summary><c>table:method(args...)</c> on a global table, looked up and called in one host call.</summary>
+    object?[] CallStaticMethod(ModInstance? mod, string table, string method, object?[] args);
+
+    /// <summary><c>name(args...)</c> for a global function, looked up and called in one host call.</summary>
+    object?[] CallGlobal(ModInstance? mod, string name, object?[] args);
+
+    /// <summary><c>table.field</c> on a global table.</summary>
+    object? GetStatic(string table, string field);
+
     GameObject NewTable();
 
     GameObject CreateFunction(ModInstance mod, Delegate function);
