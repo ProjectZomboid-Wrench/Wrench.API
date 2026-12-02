@@ -46,6 +46,20 @@ public abstract class ModInstance
     }
 
     /// <summary>
+    /// Runs <paramref name="handler"/> once per batch of <paramref name="eventName"/>: every firing inside one batch
+    /// boundary (for <c>LoadGridsquare</c>, one chunk's squares), after their Lua callbacks and before the boundary
+    /// returns. Events without a boundary, or fired outside one, arrive as batches of one. Use it for events that fire
+    /// in floods, with <see cref="LuaEventBatch.Argument"/> and <see cref="GameObjectBatch.Where"/> doing the work in Java.
+    /// </summary>
+    /// <returns>Dispose to stop receiving the event.</returns>
+    protected IDisposable RegisterLuaEventBatch(string eventName, Action<LuaEventBatch> handler)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(eventName);
+        ArgumentNullException.ThrowIfNull(handler);
+        return (_host ?? throw NotLoaded()).RegisterLuaEventBatch(this, eventName, handler);
+    }
+
+    /// <summary>
     /// Runs <paramref name="patch"/> whenever PZ (re)loads its Lua scripts, which discards earlier changes to Lua
     /// globals. Use it to replace or wrap Lua functions; call it from <see cref="OnLoad"/>.
     /// </summary>

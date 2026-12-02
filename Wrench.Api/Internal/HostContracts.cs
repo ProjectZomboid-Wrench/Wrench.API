@@ -15,6 +15,8 @@ internal interface IModHost
 {
     IDisposable RegisterLuaEvent(ModInstance mod, string eventName, Action<LuaEventArgs> handler);
 
+    IDisposable RegisterLuaEventBatch(ModInstance mod, string eventName, Action<LuaEventBatch> handler);
+
     void Log(ModInstance mod, LogLevel level, string message, Exception? exception);
 }
 
@@ -51,6 +53,21 @@ internal interface ILuaHost
 
     /// <summary><c>table.field</c> on a global table.</summary>
     object? GetStatic(string table, string field);
+
+    /// <summary>The length of a Java <c>Object[]</c>, such as a batch's events or a <see cref="GameObjectBatch"/>.</summary>
+    int ArrayLength(GameObject array);
+
+    /// <summary>Element <paramref name="index"/> of a Java <c>Object[]</c> holding only game objects or nil.</summary>
+    GameObject? ArrayObject(GameObject array, int index);
+
+    /// <summary>The arguments of firing <paramref name="index"/> of an event batch.</summary>
+    object?[] BatchEventArgs(GameObject events, int index);
+
+    /// <summary>Argument <paramref name="position"/> of every firing of an event batch, as a Java <c>Object[]</c>.</summary>
+    GameObject BatchColumn(GameObject events, int position);
+
+    /// <summary>The targets for which <c>target:method(args...)</c> is truthy, as a Java <c>Object[]</c>, in one host call.</summary>
+    GameObject Filter(ModInstance? mod, GameObject targets, string method, object?[] args);
 
     GameObject NewTable();
 
