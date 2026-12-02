@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <WrenchPackages Condition="'$(WrenchPackages)' == ''">$(MSBuildThisFileDirectory)../packages/</WrenchPackages>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <Authors>LambdaSix</Authors>
         <RepositoryUrl>https://github.com/ProjectZomboid-Wrench/Wrench.API</RepositoryUrl>
         <PackageOutputPath>$(WrenchPackages)</PackageOutputPath>
