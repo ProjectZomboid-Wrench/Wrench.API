@@ -20,4 +20,17 @@
         <InternalsVisibleTo Include="Wrench.Game.Lua" />
     </ItemGroup>
 
+    <PropertyGroup>
+        <PackageId>Wrench.Api</PackageId>
+        <Description>Core .NET mod API and MSBuild packaging targets for Project Zomboid with Wrench.</Description>
+        <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Update="Package.md" Pack="true" PackagePath="README.md" />
+        <None Include="../LICENSE" Pack="true" PackagePath="/" />
+    </ItemGroup>
+
 </Project>

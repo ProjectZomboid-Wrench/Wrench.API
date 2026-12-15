@@ -1,0 +1,105 @@
+name: Build NuGet package
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to NuGet.org and GitHub Packages from main, with a GitHub Release for stable versions
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.package.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+      - run: dotnet pack Wrench.Api/Wrench.Api.csproj -c Release -p:ContinuousIntegrationBuild=true -o artifacts
+      - name: Read package version
+        id: package
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+          from zipfile import ZipFile
+
+          package, = Path("artifacts").glob("*.nupkg")
+          with ZipFile(package) as archive:
+              manifest, = [name for name in archive.namelist() if name.endswith(".nuspec")]
+              version = ElementTree.fromstring(archive.read(manifest)).findtext("{*}metadata/{*}version")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              if "-" not in version.split("+")[0]:
+                  print(f"tag=v{version}", file=output)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: artifacts
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push artifacts/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+
+  github-packages:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: artifacts
+      - name: Push to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget push artifacts/*.nupkg \
+            --source "https://nuget.pkg.github.com/${GITHUB_REPOSITORY_OWNER}/index.json" \
+            --api-key "$GITHUB_TOKEN"
+
+  release:
+    needs: [pack, github-packages]
+    if: needs.pack.outputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: artifacts
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.pack.outputs.release_tag }}
+        run: |
+          gh release create "$TAG" artifacts/*.nupkg \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
