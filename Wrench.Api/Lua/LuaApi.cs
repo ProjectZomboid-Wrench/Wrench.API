@@ -10,9 +10,11 @@ namespace Wrench;
 /// </remarks>
 public sealed class LuaApi
 {
-    private readonly ModInstance _mod;
+    private readonly ModInstance? _mod;
 
-    internal LuaApi(ModInstance mod) => _mod = mod;
+    internal LuaApi(ModInstance? mod) => _mod = mod;
+
+    internal static LuaApi ForHost { get; } = new(null);
 
     /// <summary>The value of a Lua global, e.g. <c>SandboxVars</c>; null if unset.</summary>
     public dynamic GetGlobal(string name) => Host.GetGlobal(name)!;
@@ -56,16 +58,15 @@ public sealed class LuaApi
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(wrapper);
-        // Kept, not scoped: the original is called long after this patch has returned. Re-wrapping after a Lua reload
-        // wraps the reloaded function, so the old reference is simply left behind.
-        var original = (Host.Index(table, name) as GameObject)?.Keep();
+        // The host releases the original on the next Lua boot, even if this wrapper never runs.
+        var original = Host.Index(table, name) is GameObject function
+            ? Host.KeepWrapped(function)
+            : null;
+
         Host.SetIndex(_mod, table, name, Function((object?[] args) => wrapper(new LuaCall(args, original))));
     }
 
-    /// <summary>
-    /// Replaces the function at a dotted path such as <c>"Tutorial1.lockDoor"</c>: the first segment is a global, the
-    /// last the field to replace.
-    /// </summary>
+    /// <summary>Replaces a global or a table field such as <c>Tutorial1.lockDoor</c>.</summary>
     public void Replace(string path, Delegate replacement)
     {
         var (table, field) = Resolve(path);
@@ -102,7 +103,7 @@ public sealed class LuaApi
         Host.SetIndex(_mod, current, segments[^1], Function(function));
     }
 
-    /// <summary>Wraps the function at a dotted path such as <c>"ISWorldObjectContextMenu.createMenu"</c>.</summary>
+    /// <summary>Wraps a global or a function at a dotted path such as <c>"ISWorldObjectContextMenu.createMenu"</c>.</summary>
     public void Wrap(string path, Func<LuaCall, object?> wrapper)
     {
         var (table, field) = Resolve(path);
@@ -118,8 +119,14 @@ public sealed class LuaApi
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var segments = path.Split('.');
-        if (segments.Length < 2)
-            throw new ArgumentException($"'{path}' must name a table field, e.g. \"Table.function\"", nameof(path));
+
+        if (segments.Length == 1)
+        {
+            var global = Host.GetGlobal("_G") as GameObject ??
+                         throw new LuaException("Global environment variable undefined");
+            return (global, path);
+        }
+
         var current = Host.GetGlobal(segments[0]) as GameObject
                       ?? throw new LuaException($"global '{segments[0]}' is not a table");
         foreach (var segment in segments[1..^1])
