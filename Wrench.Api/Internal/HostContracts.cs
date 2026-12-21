@@ -27,7 +27,7 @@ internal interface ILuaHost
 
     object? GetGlobal(string name);
 
-    void SetGlobal(ModInstance mod, string name, object? value);
+    void SetGlobal(ModInstance? mod, string name, object? value);
 
     object? Index(GameObject target, object key);
 
@@ -71,9 +71,11 @@ internal interface ILuaHost
 
     GameObject NewTable();
 
-    GameObject CreateFunction(ModInstance mod, Delegate function);
+    GameObject CreateFunction(ModInstance? mod, Delegate function);
 
     GameObject Keep(GameObject target);
+
+    GameObject KeepWrapped(GameObject target);
 
     bool SameObject(GameObject a, GameObject b);
 
